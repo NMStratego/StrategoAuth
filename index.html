@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stratego Swat Auth - Gestione Utenti e Licenze</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <i class="fas fa-shield-alt" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+            <h1>Stratego Swat Auth</h1>
+            <p>Gestione avanzata utenti e licenze</p>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Accedi
+                </button>
+            </form>
+            <div id="loginError" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardScreen" class="dashboard" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    Stratego Swat Auth
+                </a>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-section="overview">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" data-section="users">
+                    <i class="fas fa-users"></i>
+                    Utenti
+                </a>
+                <a href="#" class="nav-item" data-section="licenses">
+                    <i class="fas fa-key"></i>
+                    Licenze
+                </a>
+                <a href="#" class="nav-item" data-section="applications">
+                    <i class="fas fa-mobile-alt"></i>
+                    Applicazioni
+                </a>
+                <a href="#" class="nav-item" data-section="logs">
+                    <i class="fas fa-history"></i>
+                    Log Attività
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    Impostazioni
+                </a>
+            </nav>
+            
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUserName">Admin</div>
+                    <div class="user-role">Amministratore</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overviewSection" class="content-section active">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                </div>
+                
+                <!-- KPI Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card premium">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">Utenti Registrati</span>
+                            <div class="stat-card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalUsers">0</div>
+                        <div class="stat-card-metrics">
+                            <span class="metric-item">
+                                <i class="fas fa-arrow-up"></i>
+                                <span class="metric-value" id="usersGrowth">+12%</span>
+                                <span class="metric-label">vs mese scorso</span>
+                            </span>
+                        </div>
+                        <div class="stat-card-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 75%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                            </div>
+                            <span class="progress-text">75% obiettivo mensile</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card premium">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">Licenze Attive</span>
+                            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-key"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalLicenses">0</div>
+                        <div class="stat-card-metrics">
+                            <span class="metric-item">
+                                <i class="fas fa-arrow-up"></i>
+                                <span class="metric-value" id="licensesGrowth">+8%</span>
+                                <span class="metric-label">tasso di attivazione</span>
+                            </span>
+                        </div>
+                        <div class="stat-card-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 85%; background: linear-gradient(90deg, #f093fb, #f5576c);"></div>
+                            </div>
+                            <span class="progress-text">85% utilizzo licenze</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card premium">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">Applicazioni Integrate</span>
+                            <div class="stat-card-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalApps">0</div>
+                        <div class="stat-card-metrics">
+                            <span class="metric-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="metric-value" id="appsActive">100%</span>
+                                <span class="metric-label">operatività</span>
+                            </span>
+                        </div>
+                        <div class="stat-card-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, #4facfe, #00f2fe);"></div>
+                            </div>
+                            <span class="progress-text">Tutte le app funzionanti</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card premium">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">Attività Sistema</span>
+                            <div class="stat-card-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalLogs">0</div>
+                        <div class="stat-card-metrics">
+                            <span class="metric-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="metric-value" id="systemUptime">99.9%</span>
+                                <span class="metric-label">uptime</span>
+                            </span>
+                        </div>
+                        <div class="stat-card-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 99%; background: linear-gradient(90deg, #fa709a, #fee140);"></div>
+                            </div>
+                            <span class="progress-text">Sistema stabile</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Advanced Analytics Section -->
+                <div class="analytics-section">
+                    <div class="analytics-grid">
+                        <!-- Real-time Status -->
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-pulse"></i> Stato Sistema in Tempo Reale</h3>
+                                <div class="status-indicator online"></div>
+                            </div>
+                            <div class="card-body">
+                                <div class="status-grid">
+                                    <div class="status-item">
+                                        <span class="status-label">Database</span>
+                                        <span class="status-value online">Online</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="status-label">API Airtable</span>
+                                        <span class="status-value online">Connesso</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="status-label">Autenticazione</span>
+                                        <span class="status-value online">Attivo</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="status-label">Sincronizzazione</span>
+                                        <span class="status-value online">Aggiornato</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Metrics -->
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-tachometer-alt"></i> Metriche Prestazioni</h3>
+                                <button class="btn-refresh" onclick="refreshMetrics()">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="metrics-grid">
+                                    <div class="metric-box">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-bolt"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-number">1.2s</span>
+                                            <span class="metric-desc">Tempo risposta medio</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-box">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-database"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-number">156</span>
+                                            <span class="metric-desc">Query/min</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-box">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-memory"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-number">68%</span>
+                                            <span class="metric-desc">Utilizzo memoria</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-tools"></i> Azioni Rapide</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="quick-actions">
+                                    <button class="action-btn primary" onclick="testAirtableConnection()">
+                                        <i class="fas fa-plug"></i>
+                                        <span>Testa Connessione</span>
+                                    </button>
+                                    <button class="action-btn secondary" onclick="syncAllData()">
+                                        <i class="fas fa-sync"></i>
+                                        <span>Sincronizza Dati</span>
+                                    </button>
+                                    <button class="action-btn warning" onclick="generateReport()">
+                                        <i class="fas fa-file-alt"></i>
+                                        <span>Genera Report</span>
+                                    </button>
+                                    <button class="action-btn info" onclick="exportData()">
+                                        <i class="fas fa-download"></i>
+                                        <span>Esporta Dati</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="usersSection" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Gestione Utenti</h2>
+                    <button class="btn btn-primary" onclick="openUserModal()">
+                        <i class="fas fa-plus"></i>
+                        Nuovo Utente
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="userSearch" placeholder="Cerca utenti..." onkeyup="searchUsers()">
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Password</th>
+                                <th>User ID</th>
+                                <th>Stato</th>
+                                <th>Data Creazione</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Users will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Licenses Section -->
+            <section id="licensesSection" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Gestione Licenze</h2>
+                    <button class="btn btn-primary" onclick="openLicenseModal()">
+                        <i class="fas fa-plus"></i>
+                        Nuova Licenza
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="licenseSearch" placeholder="Cerca licenze..." onkeyup="searchLicenses()">
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Applicazione</th>
+                                <th>Utente</th>
+                                <th>Username</th>
+                                <th>Stato</th>
+                                <th>Data Creazione</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="licensesTableBody">
+                            <!-- Licenses will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Applications Section -->
+            <section id="applicationsSection" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Applicazioni</h2>
+                </div>
+                
+                <div class="cards-grid" id="applicationsGrid">
+                    <!-- Applications will be populated here -->
+                </div>
+            </section>
+
+            <!-- Logs Section -->
+            <section id="logsSection" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Log Attività</h2>
+                    <button class="btn btn-secondary" onclick="clearLogs()">
+                        <i class="fas fa-trash"></i>
+                        Pulisci Log
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Data/Ora</th>
+                                <th>Utente</th>
+                                <th>Azione</th>
+                                <th>Dettagli</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <!-- Logs will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settingsSection" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Impostazioni Airtable</h2>
+                </div>
+                
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔑 Configurazione Airtable</h3>
+                        </div>
+                        <div class="card-body">
+                            <p style="margin-bottom: 1rem; color: var(--text-secondary);">
+                                Inserisci le tue credenziali Airtable per connettere l'applicazione al tuo database.
+                            </p>
+                            <div class="input-group">
+                                <label for="airtableApiKey">API Key *</label>
+                                <input type="password" id="airtableApiKey" placeholder="Inserisci la tua API key Airtable" required>
+                                <small style="color: var(--text-secondary);">Trovala in: Airtable → Account → Developer</small>
+                            </div>
+                            <div class="input-group">
+                                <label for="airtableBaseId">Base ID *</label>
+                                <input type="text" id="airtableBaseId" placeholder="Inserisci il Base ID del tuo progetto" required>
+                                <small style="color: var(--text-secondary);">Trovalo nell'URL: airtable.com/appXXXXXXXXXXXXXX</small>
+                            </div>
+                            <div class="input-group">
+                                <label for="connectionStatus">Stato Connessione</label>
+                                <div id="connectionStatus" style="padding: 0.5rem; border-radius: var(--radius-md); background: var(--bg-secondary);">
+                                    <span id="statusText">❌ Non connesso</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button class="btn btn-primary" onclick="testAirtableConnection()" style="flex: 1;">
+                                    <i class="fas fa-plug"></i>
+                                    Test Connessione
+                                </button>
+                                <button class="btn btn-success" onclick="saveAirtableConfig()" style="flex: 1;">
+                                    <i class="fas fa-save"></i>
+                                    Salva e Connetti
+                                </button>
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                                <button class="btn btn-info" onclick="testAndCreateRelations()" style="flex: 1;">
+                                    <i class="fas fa-link"></i>
+                                    Testa Relazioni
+                                </button>
+                                <button class="btn btn-secondary" onclick="showTableRelations()" style="flex: 1;">
+                                    <i class="fas fa-project-diagram"></i>
+                                    Mostra Relazioni
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Impostazioni Generali</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group">
+                                <label>
+                                    <input type="checkbox" id="autoRefresh"> Auto-refresh dati
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label>
+                                    <input type="checkbox" id="darkMode"> Tema scuro
+                                </label>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveGeneralSettings()">
+                                <i class="fas fa-save"></i>
+                                Salva Impostazioni
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="userModalTitle">Nuovo Utente</h3>
+                <button class="close" onclick="closeUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    <div class="input-group">
+                        <label for="userName">Username *</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="userPassword">Password *</label>
+                        <input type="password" id="userPassword" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="userTempPw">Password Temporanea</label>
+                        <input type="text" id="userTempPw" placeholder="Opzionale">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeUserModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="handleUserSubmit()">
+                    <i class="fas fa-save"></i>
+                    Salva
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- License Modal -->
+    <div id="licenseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="licenseModalTitle">Nuova Licenza</h3>
+                <button class="close" onclick="closeLicenseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="licenseForm">
+                    <input type="hidden" id="licenseId">
+                    <div class="input-group">
+                        <label for="licenseCode">Applicazione *</label>
+                        <input type="text" id="licenseCode" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="licenseUser">Utente *</label>
+                        <select id="licenseUser" required>
+                            <option value="">Seleziona un utente</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="licenseType">Username *</label>
+                        <input type="text" id="licenseType" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="licenseStatus">Stato</label>
+                        <select id="licenseStatus">
+                            <option value="Attivo">Attivo</option>
+                            <option value="Inattivo">Inattivo</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeLicenseModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="handleLicenseSubmit()">
+                    <i class="fas fa-save"></i>
+                    Salva
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
